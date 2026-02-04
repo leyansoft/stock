@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>命理星座手机号推荐系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.6.0/lunar.min.js"></script>
+    <style>
+        /* 保持之前的CSS样式不变，这里为了简洁省略重复的CSS */
+        /* 完整的CSS样式与之前的代码相同 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #ff9966, #ff5e62);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .result-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow-y: auto;
+            max-height: 800px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 1.1rem;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .info-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .info-card h3 {
+            color: #444;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-card h3 i {
+            color: #667eea;
+        }
+        
+        .bazi-display {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .bazi-item {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        
+        .bazi-item .tian {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ff5e62;
+        }
+        
+        .bazi-item .di {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .bazi-item .element {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .number-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .number-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+        }
+        
+        .number-card .number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .number-card .score {
+            color: #ff5e62;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .tag {
+            background: #eef2ff;
+            color: #667eea;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+        
+        .loading i {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .analysis-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .analysis-item {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        
+        .lunar-info {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .lunar-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .lunar-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-star-and-crescent"></i> 命理星座手机号推荐</h1>
+            <p>融合传统命理与现代星座，为您量身定制专属手机号码</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- 输入区域 -->
+            <div class="input-section">
+                <h2><i class="fas fa-user-edit"></i> 请输入您的信息</h2>
+                <form id="userForm">
+                    <div class="form-group">
+                        <label for="name"><i class="fas fa-signature"></i> 姓名</label>
+                        <input type="text" id="name" placeholder="请输入您的姓名" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="birthplace"><i class="fas fa-map-marker-alt"></i> 籍贯</label>
+                        <input type="text" id="birthplace" placeholder="请输入您的籍贯（省/市）" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="birthdate"><i class="fas fa-calendar-day"></i> 出生日期</label>
+                        <input type="date" id="birthdate" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="birthtime"><i class="fas fa-clock"></i> 出生时间</label>
+                        <select id="birthtime" required>
+                            <option value="">请选择出生时辰</option>
+                            <option value="23-1">子时 (23:00-1:00)</option>
+                            <option value="1-3">丑时 (1:00-3:00)</option>
+                            <option value="3-5">寅时 (3:00-5:00)</option>
+                            <option value="5-7">卯时 (5:00-7:00)</option>
+                            <option value="7-9">辰时 (7:00-9:00)</option>
+                            <option value="9-11">巳时 (9:00-11:00)</option>
+                            <option value="11-13">午时 (11:00-13:00)</option>
+                            <option value="13-15">未时 (13:00-15:00)</option>
+                            <option value="15-17">申时 (15:00-17:00)</option>
+                            <option value="17-19">酉时 (17:00-19:00)</option>
+                            <option value="19-21">戌时 (19:00-21:00)</option>
+                            <option value="21-23">亥时 (21:00-23:00)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-venus-mars"></i> 性别</label>
+                        <div style="display: flex; gap: 20px; margin-top: 8px;">
+                            <label style="display: flex; align-items: center;">
+                                <input type="radio" name="gender" value="male" checked> 
+                                <span style="margin-left: 5px;">男</span>
+                            </label>
+                            <label style="display: flex; align-items: center;">
+                                <input type="radio" name="gender" value="female"> 
+                                <span style="margin-left: 5px;">女</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-calculator"></i> 开始测算
+                    </button>
+                </form>
+            </div>
+            
+            <!-- 结果显示区域 -->
+            <div class="result-section">
+                <div id="loading" class="loading hidden">
+                    <i class="fas fa-spinner"></i>
+                    <p>正在为您进行命理测算与星座分析...</p>
+                </div>
+                
+                <div id="results">
+                    <h2><i class="fas fa-chart-line"></i> 您的综合命理分析</h2>
+                    
+                    <div class="info-card">
+                        <h3><i class="fas fa-user-circle"></i> 基本信息</h3>
+                        <div class="analysis-row">
+                            <div class="analysis-item">
+                                <strong>姓名：</strong><span id="result-name">-</span>
+                            </div>
+                            <div class="analysis-item">
+                                <strong>性别：</strong><span id="result-gender">-</span>
+                            </div>
+                            <div class="analysis-item">
+                                <strong>籍贯：</strong><span id="result-birthplace">-</span>
+                            </div>
+                        </div>
+                        <div class="lunar-info" id="lunar-info">
+                            <!-- 农历信息将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3><i class="fas fa-yin-yang"></i> 生辰八字</h3>
+                        <div id="bazi-container" class="bazi-display">
+                            <!-- 八字将通过JavaScript动态生成 -->
+                        </div>
+                        <div id="bazi-details" style="margin-top: 15px; font-size: 0.9rem; color: #666;">
+                            <!-- 八字详细解释 -->
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3><i class="fas fa-globe-asia"></i> 中西命格分析</h3>
+                        <div class="analysis-row">
+                            <div class="analysis-item">
+                                <strong><i class="fas fa-dragon"></i> 生肖与五行</strong>
+                                <p id="zodiac-analysis">-</p>
+                            </div>
+                            <div class="analysis-item">
+                                <strong><i class="fas fa-star"></i> 星座分析</strong>
+                                <p id="horoscope-analysis">-</p>
+                            </div>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <strong><i class="fas fa-comment-alt"></i> 综合命理描述</strong>
+                            <p id="combined-analysis" style="margin-top: 10px; line-height: 1.6;">-</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3><i class="fas fa-heart"></i> 星座心语与运势</h3>
+                        <div class="analysis-row">
+                            <div class="analysis-item">
+                                <strong>本周运势</strong>
+                                <p id="weekly-fortune">-</p>
+                            </div>
+                            <div class="analysis-item">
+                                <strong>星座心语</strong>
+                                <p id="horoscope-message">-</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h2 style="margin-top: 30px;"><i class="fas fa-mobile-alt"></i> 为您推荐的手机号码</h2>
+                    <p>基于您的命理分析和五行补益原则，为您推荐以下号码：</p>
+                    
+                    <div id="numbers-container" class="numbers-grid">
+                        <!-- 号码将通过JavaScript动态生成 -->
+                    </div>
+                    
+                    <div style="margin-top: 25px; padding: 15px; background: #f8f9fa; border-radius: 10px; font-size: 0.9rem; color: #666;">
+                        <p><strong>温馨提示：</strong> 本系统使用专业的农历转换和八字计算库，结果仅供参考娱乐。实际选择手机号码时，请结合个人喜好和实际可用性。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 导入的lunar-javascript库自动可用，变量名为：Lunar
+        
+        document.getElementById('userForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 获取表单数据
+            const formData = {
+                name: document.getElementById('name').value,
+                birthplace: document.getElementById('birthplace').value,
+                birthdate: document.getElementById('birthdate').value,
+                birthtime: document.getElementById('birthtime').value,
+                gender: document.querySelector('input[name="gender"]:checked').value
+            };
+            
+            // 验证必填字段
+            if (!formData.name || !formData.birthplace || !formData.birthdate || !formData.birthtime) {
+                alert('请填写所有必填字段！');
+                return;
+            }
+            
+            // 显示加载动画
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+            
+            // 使用真实计算（不再模拟）
+            setTimeout(() => {
+                generateRealResults(formData);
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('results').classList.remove('hidden');
+                
+                // 滚动到结果区域
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+            }, 800);
+        });
+        
+        function generateRealResults(data) {
+            // 基本信息
+            document.getElementById('result-name').textContent = data.name;
+            document.getElementById('result-gender').textContent = data.gender === 'male' ? '男' : '女';
+            document.getElementById('result-birthplace').textContent = data.birthplace;
+            
+            // 解析出生日期
+            const birthDate = new Date(data.birthdate);
+            const year = birthDate.getFullYear();
+            const month = birthDate.getMonth() + 1;
+            const day = birthDate.getDate();
+            
+            // 获取时辰数字（取开始时间）
+            const hour = parseInt(data.birthtime.split('-')[0]);
+            
+            // 1. 使用lunar-javascript库进行真实农历和八字计算
+            const lunar = Lunar.fromDate(new Date(year, month - 1, day));
+            const bazi = calculateRealBazi(year, month, day, hour);
+            const lunarInfo = getLunarInfo(lunar);
+            
+            // 显示农历信息
+            displayLunarInfo(lunarInfo);
+            
+            // 显示八字
+            displayRealBazi(bazi);
+            
+            // 2. 生肖与五行分析
+            const zodiacInfo = getRealZodiacInfo(lunar, data.gender);
+            document.getElementById('zodiac-analysis').innerHTML = 
+                `生肖：<strong>${zodiacInfo.zodiac}</strong><br>五行：<strong>${zodiacInfo.element}</strong><br>${zodiacInfo.description}`;
+            
+            // 3. 星座分析
+            const horoscopeInfo = getHoroscopeInfo(month, day);
+            document.getElementById('horoscope-analysis').innerHTML = 
+                `星座：<strong>${horoscopeInfo.sign}</strong><br>元素：${horoscopeInfo.element}<br>守护星：${horoscopeInfo.planet}`;
+            
+            // 4. 综合命理描述
+            const combinedAnalysis = generateCombinedAnalysis(zodiacInfo, horoscopeInfo, bazi);
+            document.getElementById('combined-analysis').textContent = combinedAnalysis;
+            
+            // 5. 运势与心语
+            const fortune = generateFortune(horoscopeInfo.sign);
+            document.getElementById('weekly-fortune').textContent = fortune.weekly;
+            document.getElementById('horoscope-message').textContent = fortune.message;
+            
+            // 6. 推荐手机号码（基于真实八字五行）
+            const recommendedNumbers = generatePhoneNumbersFromBazi(bazi, zodiacInfo.element);
+            displayPhoneNumbers(recommendedNumbers);
+        }
+        
+        function getLunarInfo(lunar) {
+            return {
+                lunarYear: lunar.getYearInGanZhi(),  // 干支年
+                lunarMonth: lunar.getMonthInGanZhi(), // 干支月
+                lunarDay: lunar.getDayInGanZhi(),    // 干支日
+                lunarDate: `${lunar.getMonth()}月${lunar.getDay()}`, // 农历日期
+                festival: lunar.getFestivals().join('、') || '无',
+                jieQi: lunar.getJieQi() || '无节气',
+                animal: lunar.getYearShengXiao(),   // 生肖
+                yearGan: lunar.getYearGan(),        // 年干
+                yearZhi: lunar.getYearZhi(),        // 年支
+                monthGan: lunar.getMonthGan(),      // 月干
+                monthZhi: lunar.getMonthZhi(),      // 月支
+                dayGan: lunar.getDayGan(),          // 日干
+                dayZhi: lunar.getDayZhi()           // 日支
+            };
+        }
+        
+        function displayLunarInfo(info) {
+            const container = document.getElementById('lunar-info');
+            container.innerHTML = `
+                <div class="lunar-row">
+                    <span><strong>农历日期：</strong>${info.lunarDate}</span>
+                    <span><strong>干支日期：</strong>${info.lunarYear}年 ${info.lunarMonth}月 ${info.lunarDay}日</span>
+                </div>
+                <div class="lunar-row">
+                    <span><strong>生肖：</strong>${info.animal}</span>
+                    <span><strong>节气：</strong>${info.jieQi}</span>
+                </div>
+                <div class="lunar-row">
+                    <span><strong>节日：</strong>${info.festival}</span>
+                </div>
+            `;
+        }
+        
+        function calculateRealBazi(year, month, day, hour) {
+            // 使用lunar-javascript库计算八字
+            const date = new Date(year, month - 1, day, hour);
+            const lunar = Lunar.fromDate(date);
+            
+            // 获取八字
+            const bazi = lunar.getEightChar();
+            
+            return {
+                year: {
+                    tian: bazi.getYearGan(),
+                    di: bazi.getYearZhi(),
+                    element: getElementFromGan(bazi.getYearGan())
+                },
+                month: {
+                    tian: bazi.getMonthGan(),
+                    di: bazi.getMonthZhi(),
+                    element: getElementFromGan(bazi.getMonthGan())
+                },
+                day: {
+                    tian: bazi.getDayGan(),
+                    di: bazi.getDayZhi(),
+                    element: getElementFromGan(bazi.getDayGan())
+                },
+                time: {
+                    tian: bazi.getTimeGan(),
+                    di: bazi.getTimeZhi(),
+                    element: getElementFromGan(bazi.getTimeGan())
+                },
+                dayMaster: bazi.getDayGan(), // 日主
+                dayMasterElement: getElementFromGan(bazi.getDayGan())
+            };
+        }
+        
+        function getElementFromGan(gan) {
+            // 天干对应五行
+            const ganElements = {
+                '甲': '木', '乙': '木',
+                '丙': '火', '丁': '火',
+                '戊': '土', '己': '土',
+                '庚': '金', '辛': '金',
+                '壬': '水', '癸': '水'
+            };
+            return ganElements[gan] || '未知';
+        }
+        
+        function getElementFromZhi(zhi) {
+            // 地支对应五行
+            const zhiElements = {
+                '子': '水', '亥': '水',
+                '寅': '木', '卯': '木',
+                '巳': '火', '午': '火',
+                '申': '金', '酉': '金',
+                '辰': '土', '戌': '土', '丑': '土', '未': '土'
+            };
+            return zhiElements[zhi] || '未知';
+        }
+        
+        function displayRealBazi(bazi) {
+            const container = document.getElementById('bazi-container');
+            container.innerHTML = '';
+            
+            const baziData = [
+                { label: '年柱', data: bazi.year },
+                { label: '月柱', data: bazi.month },
+                { label: '日柱', data: bazi.day },
+                { label: '时柱', data: bazi.time }
+            ];
+            
+            baziData.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'bazi-item';
+                div.innerHTML = `
+                    <div class="bazi-label">${item.label}</div>
+                    <div>
+                        <span class="tian">${item.data.tian}</span>
+                        <span class="di">${item.data.di}</span>
+                    </div>
+                    <div class="element">${item.data.element}</div>
+                `;
+                container.appendChild(div);
+            });
+            
+            // 显示八字详细解释
+            const details = document.getElementById('bazi-details');
+            details.innerHTML = `
+                <p><strong>日主（代表自己）：</strong> ${bazi.dayMaster}（${bazi.dayMasterElement}）</p>
+                <p>年柱代表祖上根基，月柱代表父母兄弟，日柱代表自己和配偶，时柱代表子女晚年</p>
+            `;
+        }
+        
+        function getRealZodiacInfo(lunar, gender) {
+            const zodiac = lunar.getYearShengXiao();
+            
+            const descriptions = {
+                '鼠': '聪明机灵，适应力强，有理财头脑',
+                '牛': '勤奋踏实，责任心强，有耐心',
+                '虎': '勇敢自信，领导力强，充满活力',
+                '兔': '温和谨慎，心思细腻，人缘好',
+                '龙': '气宇轩昂，充满智慧，志向远大',
+                '蛇': '智慧深沉，直觉敏锐，有魅力',
+                '马': '热情奔放，追求自由，行动力强',
+                '羊': '温和善良，富有同情心，艺术感强',
+                '猴': '聪明灵活，好奇心强，善于交际',
+                '鸡': '勤奋守时，注重细节，有组织能力',
+                '狗': '忠诚正直，责任感强，值得信赖',
+                '猪': '诚实善良，福气深厚，人缘佳'
+            };
+            
+            // 根据生肖获取五行
+            const zodiacElements = {
+                '鼠': '水', '牛': '土', '虎': '木', '兔': '木',
+                '龙': '土', '蛇': '火', '马': '火', '羊': '土',
+                '猴': '金', '鸡': '金', '狗': '土', '猪': '水'
+            };
+            
+            const element = zodiacElements[zodiac] || '未知';
+            
+            return {
+                zodiac: zodiac,
+                element: element,
+                description: descriptions[zodiac]
+            };
+        }
+        
+        function getHoroscopeInfo(month, day) {
+            const horoscopes = [
+                { sign: '摩羯座', dates: '12.22-1.19', element: '土', planet: '土星' },
+                { sign: '水瓶座', dates: '1.20-2.18', element: '风', planet: '天王星' },
+                { sign: '双鱼座', dates: '2.19-3.20', element: '水', planet: '海王星' },
+                { sign: '白羊座', dates: '3.21-4.19', element: '火', planet: '火星' },
+                { sign: '金牛座', dates: '4.20-5.20', element: '土', planet: '金星' },
+                { sign: '双子座', dates: '5.21-6.21', element: '风', planet: '水星' },
+                { sign: '巨蟹座', dates: '6.22-7.22', element: '水', planet: '月亮' },
+                { sign: '狮子座', dates: '7.23-8.22', element: '火', planet: '太阳' },
+                { sign: '处女座', dates: '8.23-9.22', element: '土', planet: '水星' },
+                { sign: '天秤座', dates: '9.23-10.23', element: '风', planet: '金星' },
+                { sign: '天蝎座', dates: '10.24-11.22', element: '水', planet: '冥王星' },
+                { sign: '射手座', dates: '11.23-12.21', element: '火', planet: '木星' }
+            ];
+            
+            const date = month * 100 + day;
+            
+            let horoscope;
+            if (date >= 1222 || date <= 119) horoscope = horoscopes[0];
+            else if (date <= 218) horoscope = horoscopes[1];
+            else if (date <= 320) horoscope = horoscopes[2];
+            else if (date <= 419) horoscope = horoscopes[3];
+            else if (date <= 520) horoscope = horoscopes[4];
+            else if (date <= 621) horoscope = horoscopes[5];
+            else if (date <= 722) horoscope = horoscopes[6];
+            else if (date <= 822) horoscope = horoscopes[7];
+            else if (date <= 922) horoscope = horoscopes[8];
+            else if (date <= 1023) horoscope = horoscopes[9];
+            else if (date <= 1122) horoscope = horoscopes[10];
+            else horoscope = horoscopes[11];
+            
+            return horoscope;
+        }
+        
+        function generateCombinedAnalysis(zodiacInfo, horoscopeInfo, bazi) {
+            const elements = {
+                '木': '代表生长、发展、创造力',
+                '火': '代表热情、行动、领导力',
+                '土': '代表稳定、实际、责任感',
+                '金': '代表智慧、决断、财富',
+                '水': '代表智慧、流动、沟通'
+            };
+            
+            const signs = {
+                '白羊座': '充满活力，行动力强',
+                '金牛座': '稳重务实，追求稳定',
+                '双子座': '机智灵活，善于沟通',
+                '巨蟹座': '情感丰富，重视家庭',
+                '狮子座': '自信大方，有领导才能',
+                '处女座': '细致认真，追求完美',
+                '天秤座': '和谐平衡，社交能力强',
+                '天蝎座': '深沉敏锐，意志坚定',
+                '射手座': '乐观自由，热爱探索',
+                '摩羯座': '务实稳重，目标明确',
+                '水瓶座': '创新独立，思想前卫',
+                '双鱼座': '感性浪漫，富有同情心'
+            };
+            
+            // 分析八字五行强弱
+            const elementCount = {
+                '木': 0, '火': 0, '土': 0, '金': 0, '水': 0
+            };
+            
+            // 统计八字中各五行出现次数
+            elementCount[bazi.year.element]++;
+            elementCount[bazi.month.element]++;
+            elementCount[bazi.day.element]++;
+            elementCount[bazi.time.element]++;
+            
+            // 找出最旺和最弱的五行
+            let maxElement = '木';
+            let minElement = '木';
+            for (const element in elementCount) {
+                if (elementCount[element] > elementCount[maxElement]) maxElement = element;
+                if (elementCount[element] < elementCount[minElement]) minElement = element;
+            }
+            
+            return `根据您的生辰信息分析：您的${zodiacInfo.zodiac}生肖赋予您${zodiacInfo.description}的特质。同时，作为${horoscopeInfo.sign}，您${signs[horoscopeInfo.sign]}。
+            
+您的八字日主为${bazi.dayMaster}（${bazi.dayMasterElement}），八字中${maxElement}元素较旺，${minElement}元素偏弱。${elements[zodiacInfo.element]} 结合${horoscopeInfo.element}元素的${horoscopeInfo.sign}特质，建议在生活中多关注与您五行相生的元素，平衡能量场。`;
+        }
+        
+        function generateFortune(sign) {
+            const weeklyFortunes = [
+                "本周事业运势上升，有新的机遇出现，需把握时机。",
+                "财运亨通，适合投资理财，但需谨慎决策。",
+                "人际关系和谐，贵人运强，适合合作洽谈。",
+                "情感方面有新的进展，单身者有望遇到心仪对象。",
+                "健康状态良好，适合开始新的健身计划。",
+                "学习效率高，适合进修提升自我。"
+            ];
+            
+            const messages = [
+                "保持开放心态，机会总在不经意间出现。",
+                "真正的财富是内心的平静与满足。",
+                "与他人分享快乐，快乐会加倍。",
+                "相信自己的直觉，它会引导你走向正确的方向。",
+                "每一天都是新的开始，放下过去的包袱。",
+                "爱与被爱是人生最美好的体验。"
+            ];
+            
+            const index = sign.length % weeklyFortunes.length;
+            
+            return {
+                weekly: weeklyFortunes[index],
+                message: messages[index]
+            };
+        }
+        
+        function generatePhoneNumbersFromBazi(bazi, zodiacElement) {
+            // 基于八字五行生成推荐号码
+            const elementNumbers = {
+                '木': ['3', '8'],  // 木对应数字3、8
+                '火': ['2', '7'],  // 火对应数字2、7
+                '土': ['5', '0'],  // 土对应数字5、0
+                '金': ['4', '9'],  // 金对应数字4、9
+                '水': ['1', '6']   // 水对应数字1、6
+            };
+            
+            // 分析八字需要补充的五行
+            const elementCount = {
+                '木': 0, '火': 0, '土': 0, '金': 0, '水': 0
+            };
+            
+            // 统计八字中各五行出现次数
+            elementCount[bazi.year.element]++;
+            elementCount[bazi.month.element]++;
+            elementCount[bazi.day.element]++;
+            elementCount[bazi.time.element]++;
+            
+            // 找出最弱的五行（需要补充）
+            let weakestElement = '木';
+            for (const element in elementCount) {
+                if (elementCount[element] < elementCount[weakestElement]) {
+                    weakestElement = element;
+                }
+            }
+            
+            // 生成6个推荐号码
+            const numbers = [];
+            const prefixes = ['192', '192', '192', '192', '192', '192'];
+            
+            for (let i = 0; i < 6; i++) {
+                let number = prefixes[i % prefixes.length];
+                
+                // 获取需要补充的五行对应的数字
+                const supplementNumbers = elementNumbers[weakestElement] || ['6', '8'];
+                const zodiacNumbers = elementNumbers[zodiacElement] || ['6', '8'];
+                
+                // 生成中间4位（重点使用补充五行的数字）
+                for (let j = 0; j < 4; j++) {
+                    const choices = [...supplementNumbers, ...zodiacNumbers, '6', '8', '9'];
+                    number += choices[Math.floor(Math.random() * choices.length)];
+                }
+                
+                // 生成最后4位
+                for (let j = 0; j < 4; j++) {
+                    const choices = ['6', '8', '9', supplementNumbers[0], zodiacNumbers[0]];
+                    number += choices[Math.floor(Math.random() * choices.length)];
+                }
+                
+                // 计算号码评分
+                let score = 70;
+                
+                // 检查吉利数字组合
+                if (number.includes('888')) score += 10;
+                if (number.includes('666')) score += 8;
+                if (number.includes('999')) score += 8;
+                
+                // 检查是否包含补充五行数字
+                const supplementCount = supplementNumbers.filter(n => number.includes(n)).length;
+                score += supplementCount * 5;
+                
+                score = Math.min(score, 99);
+                
+                const tags = [];
+                
+                if (number.includes('888')) tags.push('财运亨通');
+                if (number.includes('666')) tags.push('事事顺利');
+                if (number.includes('999')) tags.push('长久稳固');
+                if (supplementNumbers.some(n => number.includes(n+n))) tags.push(`补${weakestElement}元素`);
+                if (zodiacNumbers.some(n => number.includes(n+n))) tags.push('生肖契合');
+                
+                numbers.push({
+                    number: number.replace(/(\d{3})(\d{4})(\d{4})/, '$1 $2 $3'),
+                    score: score,
+                    tags: tags.length > 0 ? tags : ['能量平衡'],
+                    element: weakestElement
+                });
+            }
+            
+            // 按评分排序
+            return numbers.sort((a, b) => b.score - a.score);
+        }
+        
+        function displayPhoneNumbers(numbers) {
+            const container = document.getElementById('numbers-container');
+            container.innerHTML = '';
+            
+            numbers.forEach(num => {
+                const div = document.createElement('div');
+                div.className = 'number-card';
+                div.innerHTML = `
+                    <div class="number">${num.number}</div>
+                    <div class="score">评分：${num.score}分</div>
+                    <div style="font-size: 0.85rem; color: #666; margin: 5px 0;">
+                        五行补益：<strong>${num.element}</strong>
+                    </div>
+                    <div class="tags">
+                        ${num.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        // 设置默认出生日期为25年前
+        const defaultDate = new Date();
+        defaultDate.setFullYear(defaultDate.getFullYear() - 25);
+        document.getElementById('birthdate').valueAsDate = defaultDate;
+    </script>
+</body>
+</html>
